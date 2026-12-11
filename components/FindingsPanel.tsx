@@ -13,6 +13,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
+import { inspectEvidence } from "../lib/review/evidence";
 import type { Evidence, Finding } from "../lib/review/schema";
 
 const styles = stylex.create({
@@ -51,6 +52,12 @@ function FindingEditor({ finding, request, sourceSelection, onSave, onCancel }: 
   const [hasSource, setHasSource] = useState(finding?.status === "confirmed");
   const [error, setError] = useState<string | null>(null);
   const selectorRef = useRef<HTMLTextAreaElement>(null);
+  const inspected = evidence ? inspectEvidence(request, evidence) : null;
+  const qualificationNote = inspected?.qualification === "excluded"
+    ? "The client excludes this item. Keep it Unclear to record the exclusion."
+    : inspected?.qualification === "conditional"
+      ? "This item depends on a condition. Keep it Unclear until the client confirms it."
+      : null;
 
   function useSource(selection: Evidence) {
     setEvidence(selection);
@@ -82,6 +89,10 @@ function FindingEditor({ finding, request, sourceSelection, onSave, onCancel }: 
       setError("Select and use wording from the original request to confirm this finding.");
       return;
     }
+    if (status === "confirmed" && qualificationNote) {
+      setError("Choose Unclear to save this finding with its source context.");
+      return;
+    }
     if (status === "unclear" && !evidence) {
       setError("Select the wording that needs clarification, or mark this finding as Missing.");
       return;
@@ -92,7 +103,7 @@ function FindingEditor({ finding, request, sourceSelection, onSave, onCancel }: 
       title: title.trim(),
       reason: reason.trim(),
       status,
-      evidence: status === "missing" ? null : evidence,
+      evidence: status === "missing" ? null : inspected?.evidence ?? null,
     });
   }
 
@@ -114,7 +125,12 @@ function FindingEditor({ finding, request, sourceSelection, onSave, onCancel }: 
         <TextArea label="Why it matters" value={reason} onChange={setReason} rows={2} />
         {status !== "missing" && (
           <VStack gap={2}>
-            {evidence && <Text as="p" xstyle={styles.content}>Source quote: “{evidence.quote}”</Text>}
+            {inspected && (
+              <blockquote {...stylex.props(styles.quote, styles.content)}>
+                <Text>“{inspected.evidence.quote}”</Text>
+              </blockquote>
+            )}
+            {qualificationNote && <Banner status="warning" title={qualificationNote} />}
             {sourceSelection && (
               <HStack>
                 <Button label="Use source selection" onClick={() => useSource(sourceSelection)} size="sm" />

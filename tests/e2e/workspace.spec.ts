@@ -142,3 +142,46 @@ test("requires original wording to confirm a finding and preserves manual brief 
   await page.getByRole("tab", { name: "Brief" }).click();
   await expect(brief).toHaveValue("A website for the neighborhood bakery.");
 });
+
+test("manual confirmation preserves excluded and conditional source context", async ({ page }) => {
+  const request = "Build a website, but we don’t need payments. Include bookings only if the budget allows.";
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Client request" }).fill(request);
+  await page.getByRole("button", { name: "Review request" }).click();
+  await expect(page.getByRole("tab", { name: "Findings" })).toBeVisible();
+
+  for (const { phrase, clause, message } of [
+    { phrase: "payments", clause: "we don’t need payments", message: "The client excludes this item." },
+    { phrase: "bookings", clause: "Include bookings only if the budget allows", message: "This item depends on a condition." },
+  ]) {
+    await page.getByRole("button", { name: "Add finding" }).click();
+    const editor = page.locator("form").filter({ has: page.getByRole("heading", { name: "New finding" }) });
+    await editor.getByRole("textbox", { name: "Finding title" }).fill(`Manual ${phrase}`);
+    await editor.getByRole("textbox", { name: "Why it matters" }).fill("Sets expectations for the project estimate.");
+    await editor.getByRole("combobox", { name: "Finding status" }).click();
+    await page.getByRole("option", { name: "Confirmed" }).click();
+
+    const source = editor.getByRole("textbox", { name: "Select source text" });
+    await source.evaluate((element, selection) => {
+      const textarea = element as HTMLTextAreaElement;
+      const start = textarea.value.indexOf(selection);
+      textarea.focus();
+      textarea.setSelectionRange(start, start + selection.length);
+    }, phrase);
+    await editor.getByRole("button", { name: "Use selected text" }).click();
+    await expect(editor.getByText(`“${clause}”`)).toBeVisible();
+    await expect(editor.getByText(message, { exact: false })).toBeVisible();
+    await editor.getByRole("button", { name: "Save finding" }).click();
+    await expect(editor.getByRole("alert")).toContainText("Choose Unclear");
+
+    await editor.getByRole("combobox", { name: "Finding status" }).click();
+    await page.getByRole("option", { name: "Unclear" }).click();
+    await editor.getByRole("button", { name: "Save finding" }).click();
+    const saved = page.getByRole("article").filter({ has: page.getByRole("heading", { name: `Manual ${phrase}` }) });
+    await expect(saved.getByText(`“${clause}”`)).toBeVisible();
+  }
+
+  await page.getByRole("tab", { name: "Brief" }).click();
+  await expect(page.getByRole("textbox", { name: "Deliverable 1", exact: true })).toHaveValue(/website/i);
+  await expect(page.getByRole("textbox", { name: "Deliverable 2", exact: true })).toHaveCount(0);
+});

@@ -1,4 +1,4 @@
-import { draftBrief } from "../review/brief";
+import { draftBrief, draftDeliverables } from "../review/brief";
 import type { Evidence, Review } from "../review/schema";
 
 const emailPattern = /[\p{L}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{N}-]*\.)+[\p{L}]{2,}/gu;
@@ -86,22 +86,18 @@ export function restoreEvidence(
 }
 
 export function restoreReviewEvidence(original: string, masked: MaskedRequest, review: Review): Review {
-  const unverified = new Set<string>();
   const findings = review.findings.map(finding => {
     const evidence = finding.evidence ? restoreEvidence(original, masked, finding.evidence) : null;
     if (!evidence && finding.status === "confirmed") {
-      unverified.add(finding.id);
       return { ...finding, status: "unclear" as const, evidence };
     }
     return { ...finding, evidence };
   });
-  if (!unverified.size) return { ...review, findings };
-
-  const deliverables = review.deliverables.filter(item => !unverified.has(item.id));
+  const deliverableIds = new Set(review.deliverables.map(item => item.id));
   return {
     ...review,
     findings,
-    deliverables,
-    brief: draftBrief(findings, new Set(deliverables.map(item => item.id))),
+    deliverables: draftDeliverables(findings, deliverableIds),
+    brief: draftBrief(findings, deliverableIds),
   };
 }

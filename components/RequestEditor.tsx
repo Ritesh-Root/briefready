@@ -13,7 +13,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { projectTypes } from "../lib/review/schema";
 import type { DraftInput } from "../lib/browser/draft";
 
-export const exampleRequest = "Build a modern website quickly.";
+export const exampleRequest = "Build a modern website quickly";
 export const requestLimit = 5000;
 
 export const projectTypeNames = {
