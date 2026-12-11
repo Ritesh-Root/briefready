@@ -39,7 +39,6 @@ type RequestEditorProps = {
   input: DraftInput;
   isLoading: boolean;
   isStale: boolean;
-  hasReview: boolean;
   editorRef: RefObject<HTMLTextAreaElement | null>;
   error: string | null;
   onInputChange: (patch: Partial<DraftInput>) => void;
@@ -51,7 +50,6 @@ export function RequestEditor({
   input,
   isLoading,
   isStale,
-  hasReview,
   editorRef,
   error,
   onInputChange,
@@ -112,7 +110,7 @@ export function RequestEditor({
             variant="primary"
             size="lg"
             isLoading={isLoading}
-            isDisabled={tooLong || (hasReview && !isStale)}
+            isDisabled={tooLong}
             endContent={<Icon icon="chevronRight" size="sm" />}
           />
           {isStale && !isLoading && (

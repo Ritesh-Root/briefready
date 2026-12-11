@@ -30,6 +30,7 @@ test("reviews a fresh request, edits both outputs, copies them and restores the 
   await brief.fill("Create the bakery website after the open decisions are resolved.");
   await firstDeliverable.fill("Bakery website and contact form");
   await page.getByRole("button", { name: "Copy brief" }).click();
+  await expect(page.getByText("Brief copied.")).toBeVisible();
   const plainBrief = await page.evaluate(() => navigator.clipboard.readText());
   expect(plainBrief).toContain("Create the bakery website");
   expect(plainBrief).toContain("Bakery website and contact form");
@@ -45,6 +46,7 @@ test("reviews a fresh request, edits both outputs, copies them and restores the 
   await page.getByRole("combobox", { name: "Export format" }).click();
   await page.getByRole("option", { name: "Markdown" }).click();
   await page.getByRole("button", { name: "Copy questions" }).click();
+  await expect(page.getByText("Questions copied.")).toBeVisible();
   const markdown = await page.evaluate(() => navigator.clipboard.readText());
   expect(markdown).toMatch(/^#+(?: .*\S)/m);
   expect(markdown.indexOf(questionToMove)).toBeGreaterThan(-1);
@@ -68,7 +70,7 @@ test("reviews a fresh request, edits both outputs, copies them and restores the 
 test("the Round 1 example exposes the vague terms and puts scope before deadline", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Try example" }).click();
-  await expect(page.getByRole("textbox", { name: "Client request" })).toHaveValue(fixtures.roundOne.request);
+  await expect(page.getByRole("textbox", { name: "Client request" })).toHaveValue(/^Build a modern website quickly\.?$/);
   const reviewButton = page.getByRole("button", { name: "Review request" });
   await reviewButton.click();
   await expect(page.getByText("Unclear", { exact: true }).first()).toBeVisible();
@@ -95,7 +97,48 @@ test("masks contact details before transmission and keeps the original request r
   }
 
   await expect(page.getByRole("heading", { name: "Original request" })).toBeVisible();
-  for (const detail of details) {
-    await expect(page.getByText(detail, { exact: false }).last()).toBeVisible();
-  }
+  await expect(page.locator("#review-source")).toHaveText(request);
+});
+
+test("requires original wording to confirm a finding and preserves manual brief edits", async ({ page }) => {
+  const { request } = fixtures.detailedWebsite;
+  const chosenWords = "neighborhood bakery";
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Client request" }).fill(request);
+  await page.getByRole("button", { name: "Review request" }).click();
+
+  await page.getByRole("tab", { name: "Brief" }).click();
+  const brief = page.getByRole("textbox", { name: "Brief draft" });
+  await brief.fill("A website for the neighborhood bakery.");
+  await page.getByRole("tab", { name: "Findings" }).click();
+  await page.getByRole("button", { name: "Add finding" }).click();
+  await page.getByRole("textbox", { name: "Finding title" }).fill("Client organization");
+  await page.getByRole("textbox", { name: "Why it matters" }).fill("Use copy that fits the bakery.");
+  await page.getByRole("combobox", { name: "Finding status" }).click();
+  await page.getByRole("option", { name: "Confirmed", exact: true }).click();
+
+  const save = page.getByRole("button", { name: "Save finding" });
+  await save.click();
+  await expect(page.getByText("Select and use wording from the original request to confirm this finding.")).toBeVisible();
+
+  const selection = page.getByRole("textbox", { name: "Select source text" });
+  await selection.evaluate((element: HTMLTextAreaElement, text) => {
+    const start = element.value.indexOf(text);
+    element.focus();
+    element.setSelectionRange(start, start + text.length);
+  }, chosenWords);
+  await page.getByRole("button", { name: "Use selected text" }).click();
+  await save.click();
+  await page.getByRole("button", { name: "Show source for Client organization" }).click();
+  await expect(page.locator('mark[aria-current="true"]')).toHaveText(chosenWords);
+
+  await page.getByRole("button", { name: "Edit Client organization" }).click();
+  await page.getByRole("textbox", { name: "Finding title" }).fill("Bakery");
+  await save.click();
+  const remove = page.getByRole("button", { name: "Delete Bakery", exact: true });
+  await remove.click();
+  await expect(remove).toBeHidden();
+
+  await page.getByRole("tab", { name: "Brief" }).click();
+  await expect(brief).toHaveValue("A website for the neighborhood bakery.");
 });

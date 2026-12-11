@@ -3,12 +3,12 @@ import type { Evidence } from "./schema";
 const wordCharacter = /[\p{L}\p{N}_]/u;
 const clauseBreak = /[!?;]+|\.(?=\s|$)|[\r\n]+|\s+(?:but(?!\s+(?:only|if|unless|when|after|once)\b)|however)\b[ ,]*|,\s*(?=(?:just|instead)\b)|((?:,|\band\b)\s+)(?=(?:please\s+)?(?:(?:we|you)\s+)?(?:need|want|require|include|add|build|create|design|provide|use)\b)/gi;
 const conditional = /\b(?:if|unless|provided(?: that)?|depending on|subject to|maybe|perhaps|possibly|potentially|optional|would be nice|nice[- ]to[- ]have|contingent on|pending|only (?:if|after|when|once)|(?:can|could) (?:wait|(?:add|include|consider) later)|(?:in|for) (?:a |the )?(?:later|future) (?:phase|release|version)|tentative(?:ly)?|aim(?:ing)? (?:for|to)|to be (?:decided|confirmed|approved)|tbd|consider(?:ing)? whether)\b/i;
-const exclusion = /\b(?:no|not(?!\s+only\b)|never|without|skip|exclude(?:d|s)?|exclusions?|omit(?:ted)?|avoid|drop|defer(?:red)?|out of scope|outside (?:the )?scope|unnecessary|(?:do|does|did|can|could|would|should|will|is|are|was|were|must|need|have)n['’]t)\b/i;
-const exclusionAfter = /^\s*[,\-–—:]?\s*(?:(?:feature|functionality|support|integration|option)\s+)?(?:(?:is|are|was|were|will be|should be|must be)\s+)?(?:not(?!\s+only\b)|never|excluded|omitted|deferred|out of scope|outside (?:the )?scope|unnecessary|(?:is|are|was|were|do|does|did|will|should|must)n['’]t)\b/i;
+const exclusion = /\b(?:no|not(?!\s+only\b)|never|without|skip|exclude(?:d|s)?|exclusions?|omit(?:ted)?|avoid|drop|defer(?:red)?|out of scope|outside (?:the )?scope|off the table|unnecessary|(?:do|does|did|ca|could|would|should|wo|is|are|was|were|must|need|have)n['’]t)\b/i;
+const exclusionAfter = /^\s*[,\-–—:]?\s*(?:(?:feature|functionality|support|integration|option)\s+)?(?:(?:is|are|was|were|will be|should be|must be)\s+)?(?:(?:currently|explicitly|definitely|strictly)\s+)?(?:not(?!\s+only\b)|never|excluded|omitted|deferred|out of scope|outside (?:the )?scope|off the table|unnecessary|(?:is|are|was|were|do|does|did|wo|should|must)n['’]t)\b/i;
 const newItem = /(?:,|\b(?:and|or)\b)\s*(?=(?:no|not|never|without|skip|exclude|omit|avoid|drop|defer|(?:we\s+)?(?:do|does|did|can|could|would|should|will|is|are|was|were|must|need|have)(?:n['’]t|\s+not))\b)/i;
 const unrelatedSuffix = /(?:,|\b(?:and|or)\b)\s*(?=(?:we|you|they|our|my|the|a|also|please|include|add|build|create|provide|use)\b)/i;
 const listMarker = /^\s*(?:[-*•]|\d+[.)])\s+/;
-const qualificationHeading = /^(?:no(?:\s+need\s+for)?|exclusions?|excluded(?: (?:features|items))?|out of scope|not in scope|optional(?: (?:extras|features|items))?|if\b[^:]*|only if\b[^:]*|subject to\b[^:]*)\s*:\s*$/i;
+const qualificationHeading = /^(?:no(?:\s+need\s+for)?|exclusions?|excluded(?: (?:features|items))?|out of scope|not in scope|optional(?: (?:extras|features|items))?|(?:later|future) (?:phase|release|features)|(?:later|deferred)|if\b[^:]*|only if\b[^:]*|subject to\b[^:]*)\s*:\s*$/i;
 
 export type Qualification = "excluded" | "conditional";
 

@@ -30,7 +30,7 @@ function labelFor(quote: string): string {
 export function analyzeRequest(input: ReviewInput, proposal?: Proposal): Review {
   const { request } = input;
   const projectType = input.projectType ?? detectProjectType(request) ?? proposal?.projectType ?? "other";
-  const { findings, questions, deliverableIds } = applyRules(request, projectType);
+  const { findings, questions, deliverableIds, qualifiedPatterns } = applyRules(request, projectType);
 
   for (const [index, candidate] of (proposal?.findings ?? []).entries()) {
     const source = verifyEvidence(request, candidate.quote);
@@ -55,6 +55,8 @@ export function analyzeRequest(input: ReviewInput, proposal?: Proposal): Review 
       findings.push(finding);
       continue;
     }
+
+    if (candidate.kind === "deliverable" && qualifiedPatterns.some(pattern => pattern.test(source.quote))) continue;
 
     const duplicate = findings.some(finding => finding.evidence &&
       ((finding.status === "confirmed" && overlaps(finding.evidence, source)) ||

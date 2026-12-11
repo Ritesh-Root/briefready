@@ -26,7 +26,7 @@ export function draftBrief(findings: Finding[], deliverableIds: ReadonlySet<stri
   );
   const open = [...new Set(
     findings.filter(finding => finding.status !== "confirmed")
-      .map(finding => finding.title),
+      .map(finding => finding.evidence ? `${finding.title} (${finding.evidence.quote.replace(/\s+/g, " ")})` : finding.title),
   )];
 
   const sections = [
@@ -38,7 +38,7 @@ export function draftBrief(findings: Finding[], deliverableIds: ReadonlySet<stri
     sections.push(["Confirmed details", ...requirements.map(item => `- ${item.evidence?.quote}`)].join("\n"));
   }
   if (open.length) {
-    sections.push(["Review with the client", ...open.map(title => `- ${title}`)].join("\n"));
+    sections.push(["Clarifications and scope notes", ...open.map(title => `- ${title}`)].join("\n"));
   }
 
   return sections.join("\n\n");

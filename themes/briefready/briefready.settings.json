@@ -1,0 +1,19 @@
+{
+  "name": "briefready",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "accent",
+      "value": "#24664e",
+      "source": "dial"
+    },
+    {
+      "thing": "neutral",
+      "value": "#ebe7da",
+      "source": "dial"
+    }
+  ],
+  "lifted": [],
+  "palette": "83392a8495a79cec5f7a3c93d0bee5dac1a86b6426a03ea028ca06279472137e"
+}

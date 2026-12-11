@@ -1,7 +1,8 @@
+import { draftBrief } from "../review/brief";
 import type { Evidence, Review } from "../review/schema";
 
 const emailPattern = /[\p{L}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}](?:[\p{L}\p{N}-]*\.)+[\p{L}]{2,}/gu;
-const phonePattern = /(?<![\p{L}\p{N}])(?:\+\d{1,3}[ \t.-]?)?(?:(?:\(\d{2,5}\)|\d{2,5})[ \t.-]?\d{2,5}[ \t.-]?\d{3,5}|\d{3}[.-]\d{4})(?![\p{L}\p{N}])/gu;
+const phonePattern = /(?<![\p{L}\p{N}\p{Sc}])(?<number>(?:(?:\+\d{1,3}|00\d{1,3}|\d)[ \t.-]?(?:\(0\)[ \t.-]?)?)?(?:\(\d{2,5}\)|\d{2,5})[ \t.-]?\d{2,5}(?:[ \t.-]?\d{2,6})?)(?:[ \t]*(?:ext\.?|x)[ \t]*\d{1,6})?(?![\p{L}\p{N}])/giu;
 const datePattern = /^(?:\d{4}[.-]\d{1,2}[.-]\d{1,2}|\d{1,2}[.-]\d{1,2}[.-]\d{2,4})$/;
 
 type Replacement = {
@@ -17,12 +18,15 @@ export type MaskedRequest = {
 };
 
 export function maskContactDetails(original: string): MaskedRequest {
+  const emails = Array.from(original.matchAll(emailPattern), match => ({ match, substitute: "[mail]" }));
+  const phoneSearch = original.replace(emailPattern, email => "x".repeat(email.length));
   const contacts = [
-    ...Array.from(original.matchAll(emailPattern), match => ({ match, substitute: "[mail]" })),
-    ...Array.from(original.matchAll(phonePattern))
+    ...emails,
+    ...Array.from(phoneSearch.matchAll(phonePattern))
       .filter(match => {
-        const digits = match[0].replace(/\D/g, "");
-        return digits.length >= 7 && digits.length <= 15 && !datePattern.test(match[0]);
+        const number = match.groups?.number ?? match[0];
+        const digits = number.replace(/\D/g, "");
+        return digits.length >= 7 && digits.length <= 15 && !datePattern.test(number);
       })
       .map(match => ({ match, substitute: "[tel]" })),
   ].sort((left, right) => left.match.index - right.match.index);
@@ -82,16 +86,22 @@ export function restoreEvidence(
 }
 
 export function restoreReviewEvidence(original: string, masked: MaskedRequest, review: Review): Review {
+  const unverified = new Set<string>();
+  const findings = review.findings.map(finding => {
+    const evidence = finding.evidence ? restoreEvidence(original, masked, finding.evidence) : null;
+    if (!evidence && finding.status === "confirmed") {
+      unverified.add(finding.id);
+      return { ...finding, status: "unclear" as const, evidence };
+    }
+    return { ...finding, evidence };
+  });
+  if (!unverified.size) return { ...review, findings };
+
+  const deliverables = review.deliverables.filter(item => !unverified.has(item.id));
   return {
     ...review,
-    findings: review.findings.map(finding => {
-      if (!finding.evidence) return finding;
-      const evidence = restoreEvidence(original, masked, finding.evidence);
-      return {
-        ...finding,
-        status: !evidence && finding.status === "confirmed" ? "unclear" : finding.status,
-        evidence,
-      };
-    }),
+    findings,
+    deliverables,
+    brief: draftBrief(findings, new Set(deliverables.map(item => item.id))),
   };
 }

@@ -8,3 +8,7 @@ playwright-report/
 .env*
 !.env.example
 .DS_Store
+themes/**/preview.html
+themes/**/sheet*.html
+themes/**/*.png
+themes/**/*.pictures.json

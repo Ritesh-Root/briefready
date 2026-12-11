@@ -17,15 +17,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install --no-audit --no-fund
-      - uses: actions/upload-artifact@v4
-        with:
-          name: npm-lock
-          path: package-lock.json
+          cache: npm
+      - run: npm ci --no-audit --no-fund
       - run: npm run lint && npm run typecheck && npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Record the verified workflow
+        run: |
+          mkdir -p submission
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get install -y ffmpeg; fi
+          BRIEFREADY_RECORD_DEMO=1 npm run test:e2e -- --project=demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: briefready-demo
+          path: submission/demo.mp4
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

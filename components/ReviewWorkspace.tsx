@@ -124,6 +124,8 @@ export default function ReviewWorkspace() {
   const [highlight, setHighlight] = useState<Evidence | null>(null);
   const [reviewKey, setReviewKey] = useState(0);
   const editorRef = useRef<HTMLTextAreaElement>(null);
+  const resultsRef = useRef<HTMLElement>(null);
+  const focusNewResults = useRef(false);
   const pending = useRef<AbortController | null>(null);
   const isNarrow = useMediaQuery("(max-width: 820px)", true);
   const session = draft.session;
@@ -147,6 +149,13 @@ export default function ReviewWorkspace() {
     document.getElementById("active-source-quote")?.scrollIntoView({ block: "nearest" });
   }, [highlight]);
 
+  useEffect(() => {
+    if (!focusNewResults.current || !resultsRef.current) return;
+    focusNewResults.current = false;
+    resultsRef.current.focus({ preventScroll: true });
+    if (isNarrow) resultsRef.current.scrollIntoView({ block: "start" });
+  }, [reviewKey, isNarrow]);
+
   function updateInput(patch: Partial<DraftInput>) {
     setRequestError(null);
     setAnnouncement("");
@@ -155,7 +164,7 @@ export default function ReviewWorkspace() {
   }
 
   async function runReview(replace = false) {
-    if (pending.current || (session && !isStale)) return;
+    if (pending.current) return;
 
     const input = {
       request: draft.request,
@@ -204,6 +213,7 @@ export default function ReviewWorkspace() {
       const review = restoreReviewEvidence(input.request, masked, parsed.data);
       setSourceSelection(null);
       setHighlight(null);
+      focusNewResults.current = true;
       setReviewKey(key => key + 1);
       setDraft(previous => ({
         ...previous,
@@ -232,6 +242,7 @@ export default function ReviewWorkspace() {
     setSourceSelection(null);
     setHighlight(null);
     setReplacePending(false);
+    focusNewResults.current = false;
     setDraft(emptyDraft);
     const removed = removeDraft();
     setSaved(removed);
@@ -316,7 +327,6 @@ export default function ReviewWorkspace() {
         input={draft}
         isLoading={isLoading}
         isStale={isStale}
-        hasReview={Boolean(review)}
         editorRef={editorRef}
         error={requestError}
         onInputChange={updateInput}
@@ -327,7 +337,7 @@ export default function ReviewWorkspace() {
         onReview={() => void runReview()}
       />
       {replacePending && (
-        <Banner status="warning" title="Replace the current review?" description="A new review will replace the edited findings, brief, and questions.">
+        <Banner status="warning" collapsible={false} title="Replace the current review?" description="A new review will replace the edited findings, brief, and questions.">
           <HStack gap={2} padding={3} wrap="wrap">
             <Button label="Replace review" variant="primary" onClick={() => void runReview(true)} />
             <Button label="Keep editing" onClick={() => setReplacePending(false)} />
@@ -342,7 +352,7 @@ export default function ReviewWorkspace() {
       height="auto"
       contentWidth={1280}
       header={(
-        <LayoutHeader padding={6} hasDivider>
+        <LayoutHeader padding={6} hasDivider role="banner">
           <VStack gap={5}>
             <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
               <HStack gap={2} vAlign="center">
@@ -352,7 +362,7 @@ export default function ReviewWorkspace() {
                 <Text size="lg" weight="bold">BriefReady</Text>
               </HStack>
               <HStack gap={2} wrap="wrap" vAlign="center">
-                {!isNarrow && <Text type="supporting" color="secondary">{saved ? "Drafts stay in this browser" : "Draft storage is unavailable"}</Text>}
+                {(!isNarrow || !saved) && <Text type="supporting" color="secondary">{saved ? "Drafts stay in this browser" : "Draft storage is unavailable"}</Text>}
                 <Button label="Clear draft" size="sm" variant="ghost" onClick={clearDraft} />
               </HStack>
             </HStack>
@@ -361,10 +371,10 @@ export default function ReviewWorkspace() {
               <Text as="p" size="lg" color="secondary" xstyle={styles.subtitle}>
                 Check what the client said, identify open decisions, and share a brief and follow-up questions.
               </Text>
+              <output aria-live="polite">
+                {announcement && <Text type="supporting" color="secondary">{announcement}</Text>}
+              </output>
             </VStack>
-            <output aria-live="polite">
-              {announcement && <Text type="supporting" color="secondary">{announcement}</Text>}
-            </output>
           </VStack>
         </LayoutHeader>
       )}
@@ -388,10 +398,11 @@ export default function ReviewWorkspace() {
                 {isLoading && <Banner status="info" title="Reviewing the request…" />}
                 {!review && !isLoading && <ReviewGuide />}
                 {session && review && (
-                  <section key={reviewKey} hidden={isLoading} aria-label="Review results">
+                  <section ref={resultsRef} key={reviewKey} tabIndex={-1} hidden={isLoading} aria-label="Review results">
                     <VStack gap={4}>
                       <ReviewSummary review={review} />
                       <TabList
+                        role="tablist"
                         value={draft.tab}
                         onChange={value => {
                           const tab = tabs.find(item => item.value === value);

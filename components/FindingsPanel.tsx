@@ -82,6 +82,10 @@ function FindingEditor({ finding, request, sourceSelection, onSave, onCancel }: 
       setError("Select and use wording from the original request to confirm this finding.");
       return;
     }
+    if (status === "unclear" && !evidence) {
+      setError("Select the wording that needs clarification, or mark this finding as Missing.");
+      return;
+    }
 
     onSave({
       id: finding?.id ?? crypto.randomUUID(),
@@ -116,7 +120,7 @@ function FindingEditor({ finding, request, sourceSelection, onSave, onCancel }: 
                 <Button label="Use source selection" onClick={() => useSource(sourceSelection)} size="sm" />
               </HStack>
             )}
-            <details open={status === "confirmed" && !hasSource ? true : undefined}>
+            <details open={!evidence || (status === "confirmed" && !hasSource) ? true : undefined}>
               <summary>Choose a source quote</summary>
               <VStack gap={2} paddingBlockStart={2}>
                 <TextArea
@@ -134,7 +138,7 @@ function FindingEditor({ finding, request, sourceSelection, onSave, onCancel }: 
             </details>
           </VStack>
         )}
-        {error && <Banner status="error" title={error} />}
+        {error && <Banner status="error" role="alert" title={error} />}
         <HStack gap={2}>
           <Button label="Save finding" variant="primary" type="submit" />
           <Button label="Cancel" variant="ghost" onClick={onCancel} />
@@ -187,7 +191,6 @@ function FindingRow({
   );
 }
 
-type EditorState = { kind: "add" } | { kind: "edit"; id: string } | null;
 export function FindingsPanel({
   findings,
   request,
@@ -203,31 +206,34 @@ export function FindingsPanel({
   onSave: (finding: Finding) => void;
   onDelete: (finding: Finding) => void;
 }) {
-  const [editor, setEditor] = useState<EditorState>(null);
+  const [isAdding, setAdding] = useState(false);
+  const [editingIds, setEditingIds] = useState<string[]>([]);
   const addButton = useRef<HTMLButtonElement>(null);
 
-  function closeEditor() {
-    setEditor(null);
+  function closeEditor(id?: string) {
+    if (id) {
+      setEditingIds(previous => previous.filter(editing => editing !== id));
+    } else {
+      setAdding(false);
+    }
     addButton.current?.focus();
   }
-
-  const newFinding = editor?.kind === "add" ? (
-    <FindingEditor
-      finding={null}
-      request={request}
-      sourceSelection={sourceSelection}
-      onSave={finding => { onSave(finding); closeEditor(); }}
-      onCancel={closeEditor}
-    />
-  ) : null;
 
   return (
     <VStack gap={4}>
       <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
         <Text as="p" color="secondary">Check findings against the original request.</Text>
-        <Button ref={addButton} label="Add finding" size="sm" onClick={() => setEditor({ kind: "add" })} />
+        <Button ref={addButton} label="Add finding" size="sm" onClick={() => setAdding(true)} />
       </HStack>
-      {newFinding}
+      {isAdding && (
+        <FindingEditor
+          finding={null}
+          request={request}
+          sourceSelection={sourceSelection}
+          onSave={finding => { onSave(finding); closeEditor(); }}
+          onCancel={closeEditor}
+        />
+      )}
       {findingGroups.map(group => {
         const items = findings.filter(finding => finding.status === group.status);
         return (
@@ -235,27 +241,26 @@ export function FindingsPanel({
             <HStack gap={2} vAlign="center">
               <StatusDot variant={group.variant} label={group.label} />
               <Heading level={3}>{group.label}</Heading>
-              <Text type="supporting" color="secondary" hasTabularNumbers>{items.length}</Text>
             </HStack>
             <Divider />
             {items.length === 0 && <Text as="p" color="secondary" type="supporting">No {group.label.toLowerCase()} findings.</Text>}
             {items.map((finding, index) => (
               <Fragment key={finding.id}>
                 {index > 0 && <Divider />}
-                {editor?.kind === "edit" && editor.id === finding.id ? (
+                {editingIds.includes(finding.id) ? (
                   <FindingEditor
                     finding={finding}
                     request={request}
                     sourceSelection={sourceSelection}
-                    onSave={updated => { onSave(updated); closeEditor(); }}
-                    onCancel={closeEditor}
+                    onSave={updated => { onSave(updated); closeEditor(finding.id); }}
+                    onCancel={() => closeEditor(finding.id)}
                   />
                 ) : (
                   <FindingRow
                     finding={finding}
                     onShow={onShow}
-                    onEdit={() => setEditor({ kind: "edit", id: finding.id })}
-                    onDelete={() => onDelete(finding)}
+                    onEdit={() => setEditingIds(previous => [...previous, finding.id])}
+                    onDelete={() => { onDelete(finding); addButton.current?.focus(); }}
                   />
                 )}
               </Fragment>
