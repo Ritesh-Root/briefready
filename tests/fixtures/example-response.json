@@ -1,0 +1,13 @@
+{
+  "projectType": "website",
+  "mode": "rules-only",
+  "findings": [
+    {"id":"website","status":"confirmed","title":"Website","reason":"The client requested a website.","evidence":{"quote":"website","start":15,"end":22}},
+    {"id":"modern","status":"unclear","title":"Modern","reason":"Ask for a design reference.","evidence":{"quote":"modern","start":8,"end":14}},
+    {"id":"quickly","status":"unclear","title":"Quickly","reason":"The launch date is open.","evidence":{"quote":"quickly","start":23,"end":30}},
+    {"id":"scope","status":"missing","title":"Page scope","reason":"Page count and features affect effort.","evidence":null}
+  ],
+  "questions":[{"id":"scope","text":"Which pages and features should the website include?","reason":"Defines the work to estimate."},{"id":"deadline","text":"What date should the website be ready?","reason":"Sets the delivery schedule."}],
+  "brief":"Create a website. Page scope, visual direction and delivery date need clarification.",
+  "deliverables":[{"id":"website","text":"website","checked":false}]
+}

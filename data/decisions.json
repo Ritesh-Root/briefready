@@ -1,0 +1,133 @@
+{
+  "shared": [
+    {
+      "id": "deadline",
+      "title": "Delivery date",
+      "question": "What date should the project be ready?",
+      "reason": "Sets the delivery schedule and makes it possible to plan milestones.",
+      "priority": 20
+    },
+    {
+      "id": "audience",
+      "title": "Target audience",
+      "question": "Who is the primary audience, and what should they be able to do?",
+      "reason": "Guides the content, features and design around the people using the work.",
+      "priority": 40
+    },
+    {
+      "id": "budget",
+      "title": "Budget",
+      "question": "What budget range should we plan around?",
+      "reason": "Helps size the work and make trade-offs before estimating.",
+      "priority": 50
+    },
+    {
+      "id": "approval",
+      "title": "Approval owner",
+      "question": "Who will review the work and give final approval?",
+      "reason": "Establishes who can resolve feedback and approve delivery.",
+      "priority": 65
+    }
+  ],
+  "website": [
+    {
+      "id": "scope",
+      "title": "Page scope",
+      "question": "Which pages and features should the website include?",
+      "reason": "Defines the work to estimate and the features to prioritize.",
+      "priority": 10
+    },
+    {
+      "id": "direction",
+      "title": "Visual direction",
+      "question": "Which sites or brand guidelines should guide the design?",
+      "reason": "Gives both sides a concrete reference for visual decisions.",
+      "priority": 30
+    },
+    {
+      "id": "content",
+      "title": "Content ownership",
+      "question": "Who will supply the website copy and images?",
+      "reason": "Identifies content work and dependencies before launch.",
+      "priority": 60
+    },
+    {
+      "id": "hosting",
+      "title": "Hosting and handoff",
+      "question": "Who will handle website hosting, domain access and handoff?",
+      "reason": "Clarifies access and avoids last-minute blockers when publishing the site.",
+      "priority": 62
+    }
+  ],
+  "app": [
+    {
+      "id": "scope",
+      "title": "App scope",
+      "question": "Which user flows and features are required for the first app release?",
+      "reason": "Defines what belongs in the first release so the work can be estimated.",
+      "priority": 10
+    },
+    {
+      "id": "platform",
+      "title": "Target platforms",
+      "question": "Which platforms should the app support at launch?",
+      "reason": "Affects implementation, testing and release requirements.",
+      "priority": 25
+    }
+  ],
+  "design": [
+    {
+      "id": "scope",
+      "title": "Design deliverables",
+      "question": "Which design assets, formats and quantities should be delivered?",
+      "reason": "Defines the assets to produce and what counts as complete.",
+      "priority": 10
+    },
+    {
+      "id": "direction",
+      "title": "Visual direction",
+      "question": "Which references, colors or brand guidelines should guide the design?",
+      "reason": "Gives both sides a concrete reference for visual decisions.",
+      "priority": 30
+    },
+    {
+      "id": "files",
+      "title": "File requirements",
+      "question": "Which file formats and source files do you need?",
+      "reason": "Determines how the assets should be prepared and handed over.",
+      "priority": 55
+    }
+  ],
+  "marketing": [
+    {
+      "id": "scope",
+      "title": "Campaign scope",
+      "question": "Which campaign assets and how many of each should be delivered?",
+      "reason": "Defines the production work and gives the estimate a clear basis.",
+      "priority": 10
+    },
+    {
+      "id": "channel",
+      "title": "Campaign channels",
+      "question": "Which channels should the campaign run on?",
+      "reason": "Determines the asset specifications and the distribution plan.",
+      "priority": 25
+    },
+    {
+      "id": "success",
+      "title": "Success measure",
+      "question": "What outcome and metric should we use to judge the campaign?",
+      "reason": "Gives the campaign a measurable objective.",
+      "priority": 35
+    }
+  ],
+  "other": [
+    {
+      "id": "scope",
+      "title": "Deliverables",
+      "question": "What specific deliverables and acceptance criteria should the project include?",
+      "reason": "Defines the work to estimate and how to tell when it is complete.",
+      "priority": 10
+    }
+  ]
+}

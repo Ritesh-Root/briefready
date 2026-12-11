@@ -1,0 +1,36 @@
+{
+  "roundOne": {
+    "request": "Build a modern website quickly",
+    "projectType": "website",
+    "confirmed": ["website"],
+    "unclear": ["modern", "quickly"]
+  },
+  "detailedWebsite": {
+    "request": "Build a website for a neighborhood bakery. Include a Home page, a Menu page, and a contact form. We will supply the copy and photos. Launch by January 24, 2027.",
+    "projectType": "website",
+    "confirmed": ["website", "Home page", "Menu page", "contact form", "January 24, 2027"]
+  },
+  "conditionalFeature": {
+    "request": "Build a website with a contact form. Add appointment booking only if the owner approves the extra cost.",
+    "projectType": "website",
+    "confirmed": ["website", "contact form"],
+    "unconfirmed": "appointment booking",
+    "qualifier": "only if the owner approves the extra cost"
+  },
+  "excludedFeature": {
+    "request": "Build a website. We don’t need payments. Include a contact form.",
+    "projectType": "website",
+    "confirmed": ["website", "contact form"],
+    "unconfirmed": "payments",
+    "qualifier": "don’t need payments"
+  },
+  "brandDesign": {
+    "request": "Design a logo and brand guidelines for our community garden. We will send the name and color palette.",
+    "projectType": "design",
+    "confirmed": ["logo", "brand guidelines"]
+  },
+  "maskedContact": {
+    "request": "Build a website with a contact form. For feedback, email maya@example.com or call +1 (202) 555-0142.",
+    "details": ["maya@example.com", "+1 (202) 555-0142"]
+  }
+}

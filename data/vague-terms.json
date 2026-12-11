@@ -1,0 +1,56 @@
+[
+  {
+    "id": "modern",
+    "pattern": "modern|contemporary|fresh|sleek|professional|premium",
+    "title": "Visual style",
+    "reason": "The client gives a style preference. A reference will make it easier to agree on a direction.",
+    "question": "Can you share examples of the look and feel you have in mind?",
+    "decision": "direction",
+    "priority": 30
+  },
+  {
+    "id": "quickly",
+    "pattern": "as soon as possible|asap|quickly|urgent(?:ly)?|soon|fast turnaround|rush(?:ed)?",
+    "title": "Timing",
+    "reason": "The client signals urgency without giving a date in this wording.",
+    "question": "What date should the project be ready?",
+    "decision": "deadline",
+    "priority": 20
+  },
+  {
+    "id": "scope",
+    "pattern": "simple|basic|small|a few|some features|full[- ]featured",
+    "title": "Level of scope",
+    "reason": "The client describes the amount of work in relative terms.",
+    "question": "Which parts are essential to the first delivery?",
+    "decision": "scope",
+    "priority": 10
+  },
+  {
+    "id": "budget",
+    "pattern": "affordable|low[- ]cost|cheap|budget[- ]friendly|reasonable budget",
+    "title": "Budget expectation",
+    "reason": "The client describes cost without giving an amount in this wording.",
+    "question": "What budget range should we plan around?",
+    "decision": "budget",
+    "priority": 50
+  },
+  {
+    "id": "responsive",
+    "pattern": "user[- ]friendly|intuitive|easy to use",
+    "title": "Ease of use",
+    "reason": "The client describes a quality goal whose meaning depends on the users and their tasks.",
+    "question": "Which tasks should users be able to complete easily, and how will we check that?",
+    "decision": "usability",
+    "priority": 45
+  },
+  {
+    "id": "performance",
+    "pattern": "lightning[- ]fast|high[- ]performance|scalable|load(?:s|ing)? fast",
+    "title": "Performance target",
+    "reason": "The wording gives a performance goal without a measurable target.",
+    "question": "What response time, load time or usage volume should the work support?",
+    "decision": "performance",
+    "priority": 45
+  }
+]
