@@ -2,6 +2,8 @@
 
 Paste a client message, check each finding against its source, then edit the brief and copy a reply. With “Build a modern website quickly,” the review confirms the website, highlights “modern” and “quickly,” and asks about scope and delivery date.
 
+[Open the live app](https://briefready-beta-two.vercel.app/)
+
 ## Run locally
 
 Use Node.js 24 and npm.

@@ -114,8 +114,7 @@ test("requires original wording to confirm a finding and preserves manual brief 
   await page.getByRole("button", { name: "Add finding" }).click();
   await page.getByRole("textbox", { name: "Finding title" }).fill("Client organization");
   await page.getByRole("textbox", { name: "Why it matters" }).fill("Use copy that fits the bakery.");
-  await page.getByRole("combobox", { name: "Finding status" }).click();
-  await page.getByRole("option", { name: "Confirmed", exact: true }).click();
+  await page.getByRole("radio", { name: "Confirmed", exact: true }).check();
 
   const save = page.getByRole("button", { name: "Save finding" });
   await save.click();
@@ -158,8 +157,7 @@ test("manual confirmation preserves excluded and conditional source context", as
     const editor = page.locator("form").filter({ has: page.getByRole("heading", { name: "New finding" }) });
     await editor.getByRole("textbox", { name: "Finding title" }).fill(`Manual ${phrase}`);
     await editor.getByRole("textbox", { name: "Why it matters" }).fill("Sets expectations for the project estimate.");
-    await editor.getByRole("combobox", { name: "Finding status" }).click();
-    await page.getByRole("option", { name: "Confirmed" }).click();
+    await editor.getByRole("radio", { name: "Confirmed", exact: true }).check();
 
     const source = editor.getByRole("textbox", { name: "Select source text" });
     await source.evaluate((element, selection) => {
@@ -174,8 +172,7 @@ test("manual confirmation preserves excluded and conditional source context", as
     await editor.getByRole("button", { name: "Save finding" }).click();
     await expect(editor.getByRole("alert")).toContainText("Choose Unclear");
 
-    await editor.getByRole("combobox", { name: "Finding status" }).click();
-    await page.getByRole("option", { name: "Unclear" }).click();
+    await editor.getByRole("radio", { name: "Unclear", exact: true }).check();
     await editor.getByRole("button", { name: "Save finding" }).click();
     const saved = page.getByRole("article").filter({ has: page.getByRole("heading", { name: `Manual ${phrase}` }) });
     await expect(saved.getByText(`“${clause}”`)).toBeVisible();

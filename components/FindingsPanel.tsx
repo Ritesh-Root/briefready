@@ -9,7 +9,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Icon } from "@astryxdesign/core/Icon";
-import { Selector } from "@astryxdesign/core/Selector";
+import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
@@ -112,16 +112,20 @@ function FindingEditor({ finding, request, sourceSelection, onSave, onCancel }: 
       <VStack gap={3} paddingBlock={3}>
         <Heading level={3}>{finding ? "Edit finding" : "New finding"}</Heading>
         <TextInput label="Finding title" value={title} onChange={setTitle} hasAutoFocus />
-        <Selector
+        <RadioList
           label="Finding status"
+          orientation="horizontal"
           value={status}
-          options={findingGroups.map(group => ({ label: group.label, value: group.status }))}
           onChange={value => {
             const group = findingGroups.find(group => group.status === value);
             if (group) setStatus(group.status);
             setError(null);
           }}
-        />
+        >
+          {findingGroups.map(group => (
+            <RadioListItem key={group.status} label={group.label} value={group.status} />
+          ))}
+        </RadioList>
         <TextArea label="Why it matters" value={reason} onChange={setReason} rows={2} />
         {status !== "missing" && (
           <VStack gap={2}>

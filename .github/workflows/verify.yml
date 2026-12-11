@@ -23,7 +23,13 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Check the signed-out production workflow
+        env:
+          BRIEFREADY_E2E_URL: https://briefready-beta-two.vercel.app/
+        run: npm run test:e2e -- --grep 'reviews a fresh request|Round 1 example|masks contact'
       - name: Record the verified workflow
+        env:
+          BRIEFREADY_E2E_URL: https://briefready-beta-two.vercel.app/
         run: |
           mkdir -p submission
           if ! command -v ffmpeg >/dev/null; then sudo apt-get install -y ffmpeg; fi
